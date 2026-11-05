@@ -76,6 +76,10 @@ public class MistralConnectionListener implements Listener {
     }
 
     private void delayForceLogin(Player player) {
+        if (!player.isOnline()) {
+            return;
+        }
+
         // session exists so the player is ready for force login
         // cases: Paper (firing BungeeCord message before PlayerJoinEvent) or not running BungeeCord and already
         // having the login session from the login process

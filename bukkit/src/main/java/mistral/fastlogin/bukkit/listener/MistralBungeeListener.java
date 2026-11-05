@@ -111,11 +111,21 @@ public class MistralBungeeListener implements PluginMessageListener {
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             MistralAuthPlugin<Player> authPlugin = plugin.getCore().getAuthPluginHook();
             try {
-                //we need to check if the player is registered on Bukkit too
-                if (authPlugin == null || !authPlugin.isRegistered(playerName)) {
-                    MistralBukkitLoginSession playerSession = new MistralBukkitLoginSession(playerName, false);
-                    startLoginTaskIfReady(player, playerSession);
+                // An existing backend account must opt into premium login after authenticating normally.
+                if (authPlugin != null && authPlugin.isRegistered(playerName)) {
+                    plugin.getLog().info("Player {} already has a backend auth account. Skipping automatic "
+                            + "registration; log in normally and use /premium to enable automatic login.", playerName);
+                    return;
                 }
+
+                MistralBukkitLoginSession playerSession = new MistralBukkitLoginSession(playerName, false);
+
+                // Serialize session delivery with the delayed join handler to avoid a lost login task.
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (player.isOnline() && !player.hasMetadata(plugin.getName())) {
+                        startLoginTaskIfReady(player, playerSession);
+                    }
+                });
             } catch (Exception ex) {
                 plugin.getLog().error("Failed to query isRegistered for player: {}", player, ex);
             }
