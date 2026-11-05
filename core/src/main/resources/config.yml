@@ -284,7 +284,7 @@ database: '{pluginDir}/FastLogin.db'
 
 # MySQL/MariaDB
 # If you want to enable it, uncomment only the lines below; this not this line.
-# If on velocity use 'mariadb' as the driver
+# For BungeeCord deployments, use 'mysql' as the driver.
 #driver: 'mysql'
 #host: '127.0.0.1'
 #port: 3306

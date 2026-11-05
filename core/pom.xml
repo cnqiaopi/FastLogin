@@ -30,7 +30,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.github.games647</groupId>
+        <groupId>mistral</groupId>
         <artifactId>fastlogin</artifactId>
         <version>1.12-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
@@ -77,7 +77,7 @@
                 <configuration>
                     <archive>
                         <manifestEntries>
-                            <Automatic-Module-Name>com.github.games647.fastlogin.core</Automatic-Module-Name>
+                            <Automatic-Module-Name>mistral.fastlogin.core</Automatic-Module-Name>
                         </manifestEntries>
                     </archive>
                 </configuration>

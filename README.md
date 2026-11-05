@@ -13,7 +13,7 @@ So they don't need to enter passwords. This is also called auto login (auto-logi
 * Premium UUID support
 * Forward skins
 * Detect username changed and will update the existing database record
-* BungeeCord/Velocity support
+* BungeeCord support
 * Auto register new premium players
 * No client modifications needed
 * Good performance by using async operations
@@ -92,15 +92,14 @@ Possible values: `Premium`, `Cracked`, `Unknown`
 
 ## Requirements
 
-* Java: 21+ recommended for improved multi-threading code by FastLogin
+* Java: 25+ recommended for current Paper releases
   * Spigot: 8+
-  * BungeeCord and Velocity: 17+
+  * BungeeCord: 17+
 * Server software in offlinemode:
-  * Spigot (or a fork e.g. Paper) 1.8.8+
-    * Protocol plugin:
-      * [ProtocolLib 5.3+ with development build above 720](https://www.spigotmc.org/resources/protocollib.1997/) or
-      * [ProtocolSupport](https://www.spigotmc.org/resources/protocolsupport.7201/)
-  * Latest BungeeCord (or a fork e.g. Waterfall) or Velocity proxy
+* Spigot/Paper backend versions 1.8.9 through 26.3
+    * ProtocolLib or ProtocolSupport is needed only when the backend is not behind BungeeCord.
+    * Paper 26.3 requires Java 25; older Spigot backends can use Java 8+.
+* Latest BungeeCord (or a fork e.g. Waterfall) proxy
 * An auth plugin.
 
 ### Supported auth plugins
@@ -137,21 +136,19 @@ This plugin performs network requests to:
 2. Download and install `FastLoginBukkit`
 3. Set your server in offline mode by setting the value `onlinemode` in your server.properties to `false`
 
-### BungeeCord/Waterfall or Velocity
+### BungeeCord/Waterfall
 
-Install the plugin on both platforms, that is proxy (BungeeCord or Velocity) and backend server (Spigot).
+Install the BungeeCord plugin on the proxy and the Bukkit plugin on the backend server (Spigot/Paper).
 
 1. Activate proxy support in the server configuration
    * This is often found in `spigot.yml` or `paper.yml`
 2. Restart the backend server
 3. Now there is `allowed-proxies.txt` file in the FastLogin folder of the restarted server
     * BungeeCord: Put your `stats`-id from the BungeeCord config into this file
-    * Velocity: On plugin startup the plugin generates a `proxyId.txt` inside the plugins folder of the proxy
 4. Activate ip forwarding in your proxy config
 5. Check your database settings in the config of FastLogin on your proxy
     * The proxies only ship with a limited set of drivers where Spigot supports more. Therefore, these are supported:
     * BungeeCord: `mysql` for MySQL/MariaDB
-    * Velocity: `mariadb` for MySQL/MariaDB
     * Note the embedded file storage SQLite is not available
     * MySQL/MariaDB requires an external database server running. Check your server provider if there is one available
    or install one.

@@ -34,7 +34,7 @@
     </properties>
 
     <parent>
-        <groupId>com.github.games647</groupId>
+        <groupId>mistral</groupId>
         <artifactId>fastlogin</artifactId>
         <version>1.12-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
@@ -122,12 +122,6 @@
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
 
-        <!-- ProtocolLib -->
-        <repository>
-            <id>dmulloy2-repo</id>
-            <url>https://repo.dmulloy2.net/repository/public/</url>
-        </repository>
-
         <!-- AuthMe Reloaded, xAuth and LoginSecurity -->
         <repository>
             <id>codemc-releases</id>
@@ -159,7 +153,7 @@
     <dependencies>
         <!--Common plugin component-->
         <dependency>
-            <groupId>com.github.games647</groupId>
+            <groupId>mistral</groupId>
             <artifactId>fastlogin.core</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -168,7 +162,7 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.21.6-R0.1-SNAPSHOT</version>
+            <version>26.3.build.242-stable</version>
             <scope>provided</scope>
             <!-- Use our own newer api version -->
             <exclusions>
@@ -206,9 +200,9 @@
 
         <!--Library for listening and sending Minecraft packets-->
         <dependency>
-            <groupId>com.comphenix.protocol</groupId>
+            <groupId>net.dmulloy2</groupId>
             <artifactId>ProtocolLib</artifactId>
-            <version>5.3.0</version>
+            <version>5.4.0</version>
             <scope>provided</scope>
             <exclusions>
                 <exclusion>
