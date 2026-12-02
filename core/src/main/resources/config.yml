@@ -22,6 +22,7 @@ anti-bot:
   expire: 10
   # Action - Which action should be performed when the bucket is full (too many connections)
   # Allowed values are: 'ignore' (FastLogin drops handling the player) or 'block' (block this incoming connection)
+  # On BungeeCord, preserveOfflineUuid blocks unverified joins when the limit is reached even with 'ignore'.
   action: 'ignore'
 
 # Request a premium login without forcing the player to type a command
@@ -83,6 +84,11 @@ switchMode: false
 #
 # This feature requires Cauldron, Spigot or a fork of Spigot (Paper)
 premiumUuid: false
+
+# BungeeCord only: retain the current offline UUID when a connected Java player upgrades through /premium.
+# The player still needs to pass Mojang authentication. Other players continue to follow premiumUuid.
+# This controls new upgrades; saved UUID mappings remain active. It does not backfill existing premium profiles.
+preserveOfflineUuid: true
 
 # This will make an additional check (only for player names which are not in the database) against the mojang servers
 # in order to get the premium UUID. If that premium UUID is in the database, we can assume on successful login that the

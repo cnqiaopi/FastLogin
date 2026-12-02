@@ -40,6 +40,7 @@ public class MistralStoredProfile extends Profile {
     private final ReentrantLock saveLock = new ReentrantLock();
 
     private boolean premium;
+    private UUID preservedOfflineUuid;
     private MistralFloodgateState floodgate;
     private String lastIp;
     private Instant lastLogin;
@@ -96,6 +97,15 @@ public class MistralStoredProfile extends Profile {
 
     public synchronized void setId(UUID uniqueId) {
         this.id = uniqueId;
+    }
+
+    // The effective server UUID is independent of the verified Mojang UUID held in id.
+    public synchronized UUID getPreservedOfflineUuid() {
+        return preservedOfflineUuid;
+    }
+
+    public synchronized void setPreservedOfflineUuid(UUID preservedOfflineUuid) {
+        this.preservedOfflineUuid = preservedOfflineUuid;
     }
 
     /**

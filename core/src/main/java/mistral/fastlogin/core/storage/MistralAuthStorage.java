@@ -27,7 +27,7 @@ package mistral.fastlogin.core.storage;
 
 import java.util.UUID;
 
-public interface MistralAuthStorage {
+public interface MistralAuthStorage extends AutoCloseable {
     MistralStoredProfile loadProfile(String name);
 
     MistralStoredProfile loadProfile(UUID uuid);
@@ -36,5 +36,6 @@ public interface MistralAuthStorage {
 
     void save(MistralStoredProfile playerProfile);
 
+    @Override
     void close();
 }

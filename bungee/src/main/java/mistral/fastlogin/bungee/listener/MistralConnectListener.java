@@ -134,8 +134,11 @@ public class MistralConnectListener implements Listener {
         MistralAction action = antiBotService.onIncomingConnection(address, username);
         switch (action) {
             case Ignore:
-                // just ignore
-                return;
+                if (!plugin.isPreservingOfflineUuids() || connection.isOnlineMode()) {
+                    return;
+                }
+                // The proxy must not fall back to offline mode without checking for a protected profile.
+                // fall through
             case Block:
                 String message = plugin.getCore().getMessage("kick-antibot");
                 preLoginEvent.setCancelReason(TextComponent.fromLegacyText(message));
@@ -173,47 +176,57 @@ public class MistralConnectListener implements Listener {
             MistralStoredProfile playerProfile = session.getProfile();
             playerProfile.setId(verifiedUUID);
 
-            // BungeeCord will do this automatically so override it on disabled option
-            if (UNIQUE_ID_SETTER != null) {
-                InitialHandler initialHandler = (InitialHandler) connection;
+            UUID serverUuid = playerProfile.getPreservedOfflineUuid();
+            if (serverUuid == null && !plugin.getCore().getConfig().getBoolean("premiumUuid", true)) {
+                serverUuid = UUIDAdapter.generateOfflineId(verifiedUsername);
+            }
 
-                if (!plugin.getCore().getConfig().get("premiumUuid", true)) {
-                    setOfflineId(initialHandler, verifiedUsername);
-                }
+            if (serverUuid != null && !serverUuid.equals(verifiedUUID)
+                    && (!(connection instanceof InitialHandler) || !applyServerUuid((InitialHandler) connection,
+                            serverUuid))) {
+                loginEvent.setCancelReason(TextComponent.fromLegacyText(plugin.getCore().getMessage("kick-uuid")));
+                loginEvent.setCancelled(true);
+                return;
+            }
 
-                if (!plugin.getCore().getConfig().get("forwardSkin", true)) {
-                    // this is null on offline mode
-                    LoginResult loginProfile = initialHandler.getLoginProfile();
+            if (connection instanceof InitialHandler && !plugin.getCore().getConfig().get("forwardSkin", true)) {
+                LoginResult loginProfile = ((InitialHandler) connection).getLoginProfile();
+                if (loginProfile != null) {
                     loginProfile.setProperties(emptyProperties);
                 }
             }
         }
     }
 
-    protected void setOfflineId(InitialHandler connection, String username) {
+    private boolean applyServerUuid(InitialHandler connection, UUID serverUuid) {
+        if (UNIQUE_ID_SETTER == null) {
+            return false;
+        }
+
         try {
-            UUID oldPremiumId = connection.getUniqueId();
-            UUID offlineUUID = UUIDAdapter.generateOfflineId(username);
+            UUID verifiedUuid = connection.getUniqueId();
 
             // BungeeCord only allows setting the UUID in PreLogin events and before requesting online mode
             // However if online mode is requested, it will override previous values
             // So we have to do it with reflection
-            UNIQUE_ID_SETTER.invokeExact(connection, offlineUUID);
+            UNIQUE_ID_SETTER.invokeExact(connection, serverUuid);
 
             // if available set rewrite id to forward the UUID for newer BungeeCord versions since
             // https://github.com/SpigotMC/BungeeCord/commit/1be25b6c74ec2be4b15adf8ca53a0497f01e2afe
             if (REWRITE_ID_SETTER != null) {
-                REWRITE_ID_SETTER.invokeExact(connection, offlineUUID);
+                REWRITE_ID_SETTER.invokeExact(connection, serverUuid);
             }
 
-            String format = "Overridden UUID from {} to {} (based of {}) on {}";
-            plugin.getLog().info(format, oldPremiumId, offlineUUID, username, connection);
+            plugin.getLog().info("Using server UUID {} for {} (verified UUID {})", serverUuid,
+                    connection.getName(), verifiedUuid);
+            return true;
         } catch (Exception ex) {
-            plugin.getLog().error("Failed to set offline uuid of {}", username, ex);
+            plugin.getLog().error("Failed to preserve server UUID of {}", connection.getName(), ex);
         } catch (Throwable throwable) {
-            // throw remaining exceptions like out of memory that we shouldn't handle ourselves
             Throwables.throwIfUnchecked(throwable);
+            plugin.getLog().error("Failed to preserve server UUID of {}", connection.getName(), throwable);
         }
+        return false;
     }
 
     @EventHandler

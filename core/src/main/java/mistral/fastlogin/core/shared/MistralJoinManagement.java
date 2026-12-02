@@ -58,8 +58,8 @@ public abstract class MistralJoinManagement<P extends C, C, S extends MistralLog
         }
 
         MistralStoredProfile profile = core.getStorage().loadProfile(username);
-        //can't be a premium Java player, if it's not saved in the database
         if (profile == null) {
+            onProfileUnavailable(source);
             return;
         }
 
@@ -92,6 +92,9 @@ public abstract class MistralJoinManagement<P extends C, C, S extends MistralLog
         } else {
             performNewPlayerLogin(username, source, ip, profile);
         }
+    }
+
+    protected void onProfileUnavailable(S source) {
     }
 
     private void performNewPlayerLogin(String username, S source, String ip, MistralStoredProfile profile) {

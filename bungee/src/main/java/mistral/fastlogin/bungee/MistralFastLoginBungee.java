@@ -122,6 +122,10 @@ public class MistralFastLoginBungee extends Plugin implements MistralPlatformPlu
         return core;
     }
 
+    public boolean isPreservingOfflineUuids() {
+        return core.getConfig().getBoolean("preserveOfflineUuid", true);
+    }
+
     public ConcurrentMap<PendingConnection, MistralBungeeLoginSession> getSession() {
         return session;
     }

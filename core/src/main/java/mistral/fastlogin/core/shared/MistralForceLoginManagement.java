@@ -93,7 +93,7 @@ public abstract class MistralForceLoginManagement<P extends C, C, L extends Mist
                 //cracked player
                 playerProfile.setId(null);
                 playerProfile.setOnlinemodePreferred(false);
-                storage.save(playerProfile);
+                storage.saveOfflineLogin(playerProfile);
             }
         } catch (Exception ex) {
             core.getPlugin().getLog().warn("ERROR ON FORCE LOGIN of {}", getName(player), ex);

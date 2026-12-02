@@ -77,6 +77,13 @@ public class MistralAsyncPremiumCheck
     }
 
     @Override
+    protected void onProfileUnavailable(MistralBungeeLoginSource source) {
+        if (plugin.isPreservingOfflineUuids() && !source.getConnection().isOnlineMode()) {
+            source.kick(core.getMessage("kick-profile-unavailable"));
+        }
+    }
+
+    @Override
     public void requestPremiumLogin(MistralBungeeLoginSource source, MistralStoredProfile profile,
                                     String username, boolean registered) {
         source.enableOnlinemode();

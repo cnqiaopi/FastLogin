@@ -50,6 +50,8 @@ player-unknown: '&4Player not in the database'
 
 # Player kicked from anti bot feature
 kick-antibot: '&4Please wait a moment!'
+kick-uuid: '&cCould not restore your player UUID. Please contact an administrator.'
+kick-profile-unavailable: '&cCould not check your login profile. Please try again later.'
 
 # ========= Bukkit/Spigot ================
 

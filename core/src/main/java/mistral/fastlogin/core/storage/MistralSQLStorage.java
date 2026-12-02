@@ -61,6 +61,9 @@ public abstract class MistralSQLStorage implements MistralAuthStorage {
     protected static final String ADD_FLOODGATE_COLUMN_STMT = "ALTER TABLE `" + PREMIUM_TABLE
             + "` ADD COLUMN `Floodgate` INTEGER(3)";
 
+    private static final String ADD_PRESERVED_OFFLINE_UUID = "ALTER TABLE `" + PREMIUM_TABLE
+            + "` ADD COLUMN `PreservedOfflineUUID` CHAR(36)";
+
     protected static final String LOAD_BY_NAME = "SELECT * FROM `" + PREMIUM_TABLE
             + "` WHERE `Name`=? LIMIT 1";
     protected static final String LOAD_BY_UUID = "SELECT * FROM `" + PREMIUM_TABLE
@@ -68,11 +71,15 @@ public abstract class MistralSQLStorage implements MistralAuthStorage {
     protected static final String DELETE_BY_NAME = "DELETE FROM " + PREMIUM_TABLE
             + " WHERE `Name` = ?";
     protected static final String INSERT_PROFILE = "INSERT INTO `" + PREMIUM_TABLE
-            + "` (`UUID`, `Name`, `Premium`, `Floodgate`, `LastIp`) " + "VALUES (?, ?, ?, ?, ?) ";
+            + "` (`UUID`, `Name`, `Premium`, `Floodgate`, `LastIp`, `PreservedOfflineUUID`) "
+            + "VALUES (?, ?, ?, ?, ?, ?)";
     // limit not necessary here, because it's unique
     protected static final String UPDATE_PROFILE = "UPDATE `" + PREMIUM_TABLE
             + "` SET `UUID`=?, `Name`=?, `Premium`=?, `Floodgate`=?, `LastIp`=?, "
+            + "`PreservedOfflineUUID`=COALESCE(`PreservedOfflineUUID`, ?), "
             + "`LastLogin`=CURRENT_TIMESTAMP WHERE `UserID`=?";
+
+    private static final String UPDATE_OFFLINE_LOGIN = UPDATE_PROFILE + " AND `Premium`=FALSE";
 
     protected final Logger log;
     protected final HikariDataSource dataSource;
@@ -100,6 +107,9 @@ public abstract class MistralSQLStorage implements MistralAuthStorage {
             DatabaseMetaData md = con.getMetaData();
             if (isColumnMissing(md, "Floodgate")) {
                 stmt.executeUpdate(ADD_FLOODGATE_COLUMN_STMT);
+            }
+            if (isColumnMissing(md, "PreservedOfflineUUID")) {
+                stmt.executeUpdate(ADD_PRESERVED_OFFLINE_UUID);
             }
 
         }
@@ -184,7 +194,13 @@ public abstract class MistralSQLStorage implements MistralAuthStorage {
 
             String lastIp = resultSet.getString("LastIp");
             Instant lastLogin = resultSet.getTimestamp("LastLogin").toInstant();
-            return Optional.of(new MistralStoredProfile(userId, uuid, name, premium, floodgate, lastIp, lastLogin));
+            MistralStoredProfile profile = new MistralStoredProfile(userId, uuid, name, premium, floodgate,
+                    lastIp, lastLogin);
+            String preservedUuid = resultSet.getString("PreservedOfflineUUID");
+            if (preservedUuid != null) {
+                profile.setPreservedOfflineUuid(UUIDAdapter.parseId(preservedUuid));
+            }
+            return Optional.of(profile);
         }
 
         return Optional.empty();
@@ -192,20 +208,32 @@ public abstract class MistralSQLStorage implements MistralAuthStorage {
 
     @Override
     public void save(MistralStoredProfile playerProfile) {
+        save(playerProfile, false);
+    }
+
+    public void saveOfflineLogin(MistralStoredProfile playerProfile) {
+        save(playerProfile, true);
+    }
+
+    protected void save(MistralStoredProfile playerProfile, boolean offlineLogin) {
         try (Connection con = dataSource.getConnection()) {
             String uuid = playerProfile.getOptId().map(UUIDAdapter::toMojangId).orElse(null);
 
             playerProfile.getSaveLock().lock();
             try {
+                UUID preserved = playerProfile.getPreservedOfflineUuid();
+                String preservedUuid = preserved == null ? null : UUIDAdapter.toMojangId(preserved);
                 if (playerProfile.isExistingPlayer()) {
-                    try (PreparedStatement saveStmt = con.prepareStatement(UPDATE_PROFILE)) {
+                    String statement = offlineLogin ? UPDATE_OFFLINE_LOGIN : UPDATE_PROFILE;
+                    try (PreparedStatement saveStmt = con.prepareStatement(statement)) {
                         saveStmt.setString(1, uuid);
                         saveStmt.setString(2, playerProfile.getName());
                         saveStmt.setBoolean(3, playerProfile.isOnlinemodePreferred());
                         saveStmt.setInt(4, playerProfile.getFloodgate().getValue());
                         saveStmt.setString(5, playerProfile.getLastIp());
 
-                        saveStmt.setLong(6, playerProfile.getRowId());
+                        saveStmt.setString(6, preservedUuid);
+                        saveStmt.setLong(7, playerProfile.getRowId());
                         saveStmt.execute();
                     }
                 } else {
@@ -214,9 +242,9 @@ public abstract class MistralSQLStorage implements MistralAuthStorage {
 
                         saveStmt.setString(2, playerProfile.getName());
                         saveStmt.setBoolean(3, playerProfile.isOnlinemodePreferred());
-                        saveStmt.setBoolean(3, playerProfile.isOnlinemodePreferred());
                         saveStmt.setInt(4, playerProfile.getFloodgate().getValue());
                         saveStmt.setString(5, playerProfile.getLastIp());
+                        saveStmt.setString(6, preservedUuid);
 
                         saveStmt.execute();
                         try (ResultSet generatedKeys = saveStmt.getGeneratedKeys()) {

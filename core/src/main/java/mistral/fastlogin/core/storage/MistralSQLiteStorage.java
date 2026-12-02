@@ -101,10 +101,10 @@ public class MistralSQLiteStorage extends MistralSQLStorage {
     }
 
     @Override
-    public void save(MistralStoredProfile playerProfile) {
+    protected void save(MistralStoredProfile playerProfile, boolean offlineLogin) {
         lock.lock();
         try {
-            super.save(playerProfile);
+            super.save(playerProfile, offlineLogin);
         } finally {
             lock.unlock();
         }

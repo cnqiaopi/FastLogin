@@ -156,3 +156,17 @@ Install the BungeeCord plugin on the proxy and the Bukkit plugin on the backend 
 7. You should *always* configure the firewall for your Spigot server so that it's only accessible through your proxy
    * This is also the case without this plugin
    * https://www.spigotmc.org/wiki/bungeecord-installation/#post-installation
+
+#### Keep existing player data when switching to premium login
+
+On the BungeeCord proxy, set `premiumUuid: true` and `preserveOfflineUuid: true`. Have the player sign in to their
+existing offline account normally, run `/premium` while connected, then reconnect from a valid Minecraft account.
+An operator can also run `/premium <player>` while that player is connected. FastLogin saves the connected player's
+standard offline UUID and requires Mojang verification on future logins. After successful verification, the proxy
+and backend continue to use the old UUID for player data. New premium players without an offline UUID mapping use
+Mojang's UUID. On the proxy, the rate limit and database errors reject unverified connections when this option is on.
+
+Accounts switched before installing this update are not remapped automatically. If the player needs the old UUID back,
+verify it against existing server data and set `premium.PreservedOfflineUUID` for that account in the proxy database
+while the proxy is stopped. Leave the verified Mojang `UUID` and `Premium` flag intact. This restores which UUID the
+server uses; it does not merge data saved under the two UUIDs.
