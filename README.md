@@ -159,7 +159,8 @@ Install the BungeeCord plugin on the proxy and the Bukkit plugin on the backend 
 
 #### Keep existing player data when switching to premium login
 
-On the BungeeCord proxy, set `premiumUuid: true` and `preserveOfflineUuid: true`. Have the player sign in to their
+On the BungeeCord proxy, set `premiumUuid: true` and `preserveOfflineUuid: true`. On startup, FastLogin adds missing
+options to `config.yml` without changing existing values or comments. Have the player sign in to their
 existing offline account normally, run `/premium` while connected, then reconnect from a valid Minecraft account.
 An operator can also run `/premium <player>` while that player is connected. FastLogin saves the connected player's
 standard offline UUID and requires Mojang verification on future logins. After successful verification, the proxy

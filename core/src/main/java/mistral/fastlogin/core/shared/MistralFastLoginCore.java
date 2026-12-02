@@ -41,17 +41,21 @@ import mistral.fastlogin.core.storage.MistralMySQLStorage;
 import mistral.fastlogin.core.storage.MistralSQLStorage;
 import mistral.fastlogin.core.storage.MistralSQLiteStorage;
 import com.google.common.base.Ticker;
+import com.google.common.io.ByteStreams;
 import com.zaxxer.hikari.HikariConfig;
 import net.md_5.bungee.config.Configuration;
 import net.md_5.bungee.config.ConfigurationProvider;
 import net.md_5.bungee.config.YamlConfiguration;
+import org.yaml.snakeyaml.error.YAMLException;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.Proxy.Type;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -183,12 +187,23 @@ public class MistralFastLoginCore<P extends C, C, T extends MistralPlatformPlugi
     private Configuration loadFile(String fileName) throws IOException {
         ConfigurationProvider configProvider = ConfigurationProvider.getProvider(YamlConfiguration.class);
 
+        Path file = plugin.getPluginFolder().resolve(fileName);
         Configuration defaults;
         try (InputStream defaultStream = getClass().getClassLoader().getResourceAsStream(fileName)) {
-            defaults = configProvider.load(defaultStream);
+            byte[] bundled = ByteStreams.toByteArray(Objects.requireNonNull(defaultStream));
+            defaults = configProvider.load(new ByteArrayInputStream(bundled));
+            if ("config.yml".equals(fileName)) {
+                try {
+                    if (MistralConfigUpdater.addMissing(file, new String(bundled, StandardCharsets.UTF_8))) {
+                        plugin.getLog().info("Added missing options to {}", file);
+                    }
+                } catch (IOException | YAMLException ex) {
+                    // Parser errors can include parts of the config, so do not log those details.
+                    plugin.getLog().warn("Could not add missing options to {}; using bundled defaults for them", file);
+                }
+            }
         }
 
-        Path file = plugin.getPluginFolder().resolve(fileName);
 
         Configuration config;
         try (Reader reader = Files.newBufferedReader(file)) {
